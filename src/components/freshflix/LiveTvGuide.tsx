@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/freshflix/ui/button';
 import { FilterSelect } from '@/components/shared/FilterSelect';
 import { LiveTvArtwork, LiveTvChannelCard } from './LiveTvCard';
-import { defaultLiveTvChannel, filterLiveTvChannels, getLiveTvChannel, liveTvCategories, liveTvChannels, liveTvRegions, liveTvCountries, liveTvCountryCounts, liveTvCatalogMetadata, type LiveTvSearch } from '@/lib/freshflix/live-tv';
+import { defaultLiveTvChannel, filterLiveTvChannels, getLiveTvChannel, liveTvCategories, liveTvChannels, liveTvRegions, liveTvCountries, liveTvCountryCounts, type LiveTvSearch } from '@/lib/freshflix/live-tv';
 
 const LiveTvPlayer = lazy(() => import('./LiveTvPlayer'));
 
@@ -41,9 +41,7 @@ export function LiveTvGuide({ search, onSearchChange }: { search: LiveTvSearch; 
         <div>
           <p><RadioTower aria-hidden="true" />Fresh TV live television</p>
           <h1>Fresh TV, worldwide</h1>
-          <span>{liveTvChannels.length.toLocaleString('en-US')} streams across {liveTvCatalogMetadata.countriesWithStreams} countries. News, entertainment, sports and faith.</span>
         </div>
-        <strong>{liveTvChannels.length.toLocaleString('en-US')} streams</strong>
       </header>
 
       <section className="live-tv-watch" aria-labelledby="live-tv-selected-title">
@@ -92,7 +90,6 @@ export function LiveTvGuide({ search, onSearchChange }: { search: LiveTvSearch; 
         <section className="live-tv-directory" aria-labelledby="live-tv-directory-title">
           <div className="live-tv-directory-heading">
             <div><p>Find your station</p><h2 id="live-tv-directory-title">All TV channels</h2></div>
-            <span>{channels.length.toLocaleString('en-US')} streams</span>
           </div>
           <label className="live-tv-search">
             <Search aria-hidden="true" />
@@ -102,7 +99,7 @@ export function LiveTvGuide({ search, onSearchChange }: { search: LiveTvSearch; 
             <label className="filter-select"><span className="filter-select-label">Country</span><span className="filter-select-control">
               <select aria-label="Country" value={country} onChange={event => update({ country: event.target.value, region: '' })}>
                 <option value="all">All countries</option>
-                {liveTvCountries.map(entry => <option key={entry.code} value={entry.code}>{entry.name} ({liveTvCountryCounts.get(entry.code) ?? 0})</option>)}
+                {liveTvCountries.filter(entry => (liveTvCountryCounts.get(entry.code) ?? 0) > 0).map(entry => <option key={entry.code} value={entry.code}>{entry.name} ({liveTvCountryCounts.get(entry.code) ?? 0})</option>)}
               </select>
             </span></label>
             {country === 'UG' && <FilterSelect label="Region" allLabel="All regions" options={liveTvRegions} value={region} onPick={value => update({ region: value })} />}
@@ -111,7 +108,7 @@ export function LiveTvGuide({ search, onSearchChange }: { search: LiveTvSearch; 
           {channels.length ? <div className="live-tv-grid">{channels.slice(0, limit).map(channel => <LiveTvChannelCard key={channel.id} channel={channel} selected={selected.id === channel.id} onSelect={selectChannel} />)}</div> : <div className="live-tv-empty" role="status"><p>No channels match your search.</p><Button variant="outline" onClick={() => onSearchChange({ country: 'all' })}><RotateCcw aria-hidden="true" />Reset filters</Button></div>}
         </section>
       )}
-      {directory.length > limit && <div className="live-tv-load-more"><Button variant="outline" onClick={() => setLimit(value => value + 24)}>Show more channels</Button><span>{Math.min(limit, directory.length)} of {directory.length.toLocaleString('en-US')}</span></div>}
+      {directory.length > limit && <div className="live-tv-load-more"><Button variant="outline" onClick={() => setLimit(value => value + 24)}>Show more channels</Button></div>}
     </div>
   );
 }
