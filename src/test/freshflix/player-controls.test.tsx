@@ -60,16 +60,27 @@ describe('live broadcast controls', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(media.remote.seekToLiveEdge).not.toHaveBeenCalled();
   });
-  it('switches to TV West from the complete channel tray without another play click', () => {
+  it('switches to TV West from the channel tray without another play click', () => {
     const change = vi.fn();
     render(<LiveTvControls channel={defaultLiveTvChannel} onChannelChange={change} />);
     fireEvent.click(screen.getByRole('button', { name: 'Switch TV channel' }));
-    expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(liveTvChannels.length);
+    const ugandaCount = liveTvChannels.filter(station => station.countryCode === 'UG').length;
+    expect(ugandaCount).toBeGreaterThan(24);
+    expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(24);
     expect(media.remote.pauseControls).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Watch TV West' }));
     expect(change).toHaveBeenCalledWith('tv-west');
     expect(screen.queryByRole('region', { name: 'TV channels' })).not.toBeInTheDocument();
     expect(media.remote.resumeControls).toHaveBeenCalledTimes(1);
+  });
+  it('reveals more tray channels without mounting the whole catalog', () => {
+    render(<LiveTvControls channel={defaultLiveTvChannel} onChannelChange={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch TV channel' }));
+    expect(screen.getAllByRole('button', { name: /^Watch / })).toHaveLength(24);
+    fireEvent.click(screen.getByRole('button', { name: 'More channels' }));
+    const mounted = screen.getAllByRole('button', { name: /^Watch / }).length;
+    expect(mounted).toBeGreaterThan(24);
+    expect(mounted).toBeLessThan(liveTvChannels.length);
   });
   it('closes the tray with Escape and restores the switcher focus', () => {
     render(<LiveTvControls channel={defaultLiveTvChannel} onChannelChange={vi.fn()} />);

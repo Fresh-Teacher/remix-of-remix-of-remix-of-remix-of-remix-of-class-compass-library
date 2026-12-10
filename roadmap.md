@@ -1,9 +1,9 @@
 # Repository app import
 
 ## International Fresh TV
-- [ ] Generate an uncapped static IPTV-org snapshot, preserving Uganda presets.
-- [ ] Add country/category browsing, search and incremental channel display without changing persistent playback.
-- [ ] Verify catalog rules, player regressions and international playback on desktop and phone.
+- [x] Generate an uncapped static IPTV-org snapshot, preserving Uganda presets.
+- [x] Add country/category browsing, search and incremental channel display without changing persistent playback.
+- [x] Verify catalog rules, player regressions and international playback on desktop and phone.
 
 ## International Fresh Radio
 - [x] Expand the compact JSON snapshot to all 47,907 qualifying stations, with no country quota, all 85 Uganda presets retained and 38 additional Uganda streams.
