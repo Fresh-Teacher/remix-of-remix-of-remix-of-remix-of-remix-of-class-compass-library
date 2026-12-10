@@ -49,8 +49,12 @@ const ugandaPresets: Omit<LiveTvChannel, 'country' | 'countryCode' | 'categories
 
 export const ugandaLiveTvChannels: LiveTvChannel[] = ugandaPresets.map(channel => ({ ...channel, country: 'Uganda', countryCode: 'UG', categories: [channel.category] }));
 const countryNames = new Map(liveTvCountries.map(country => [country.code, country.name]));
+// Verified streams that the IPTV-org snapshot does not carry yet.
+const extraLiveTvChannels: LiveTvChannel[] = [
+  { id: 'naija-gold-tv', name: 'Naija Gold TV', streamUrl: 'https://streams2.sofast.tv/ptnr-limex/title-Naija_Gold_LIMEX/v1/master/611d79b11b77e2f571934fd80ca1413453772ac7/a073607c-e642-458a-a502-d2dc6ab07e04/master.m3u8', logo: '', website: 'https://naijaonline.tv/naija-gold-tv', region: '', city: '', language: 'English', category: 'Movies', schedule: 'continuous', country: countryNames.get('NG') ?? 'Nigeria', countryCode: 'NG', categories: ['Movies'] },
+];
 const categoryNames = new Map(catalogInfo.categories.map(category => [category.id, category.id === 'religious' ? 'Faith' : category.name]));
-export const liveTvChannels: LiveTvChannel[] = [...ugandaLiveTvChannels, ...internationalCatalog.map(([id, name, streamUrl, logo, website, countryCode, language, categoryIds, scheduled]): LiveTvChannel => {
+export const liveTvChannels: LiveTvChannel[] = [...ugandaLiveTvChannels, ...extraLiveTvChannels, ...internationalCatalog.map(([id, name, streamUrl, logo, website, countryCode, language, categoryIds, scheduled]): LiveTvChannel => {
   const categories = categoryIds.map(category => categoryNames.get(category) ?? 'General');
   return { id, name, streamUrl, logo, website, countryCode, country: countryNames.get(countryCode) ?? countryCode, region: '', city: '', language, categories, category: categories[0] ?? 'General', schedule: scheduled ? 'scheduled' : 'continuous' };
 })];
